@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Manajemen Budidaya Jamur Tiram</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emerald: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #10b981;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #059669;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Navigation Bar -->
+    <nav class="bg-emerald-800 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-white p-2 rounded-lg text-emerald-800 shadow">
+                        <i class="fa-solid fa-seedling text-2xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-lg leading-tight sm:text-xl">JamurTiram<span class="text-emerald-300">Pro</span></h1>
+                        <p class="text-xs text-emerald-200 hidden sm:block">Sistem Pencatatan & Manajemen Budidaya</p>
+                    </div>
+                </div>
+
+                <!-- User Quick Info & Action -->
+                <div class="flex items-center space-x-3" id="navUserContainer">
+                    <!-- Populated dynamically via JS -->
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        
+        <!-- Navigation Tabs -->
+        <div class="flex overflow-x-auto space-x-2 pb-2 mb-6 border-b border-slate-200 no-scrollbar">
+            <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn active inline-flex items-center px-4 py-2.5 rounded-lg text-sm font-medium transition-all whitespace-nowrap bg-emerald-600 text-white shadow">
+                <i class="fa-solid fa-chart-line mr-2"></i> Ringkasan Dashboard
+            </button>
+            <button onclick="switchTab('panen')" id="tab-panen" class="tab-btn inline-flex items-center px-4 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-emerald-700 transition-all whitespace-nowrap">
+                <i class="fa-solid fa-basket-shopping mr-2"></i> Hasil Panen
+            </button>
+            <button onclick="switchTab('penjualan')" id="tab-penjualan" class="tab-btn inline-flex items-center px-4 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-emerald-700 transition-all whitespace-nowrap">
+                <i class="fa-solid fa-cash-register mr-2"></i> Penjualan Jamur
+            </button>
+            <button onclick="switchTab('biaya')" id="tab-biaya" class="tab-btn inline-flex items-center px-4 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-emerald-700 transition-all whitespace-nowrap">
+                <i class="fa-solid fa-receipt mr-2"></i> Biaya Operasional
+            </button>
+            <button onclick="switchTab('users')" id="tab-users" class="tab-btn hidden sm:inline-flex items-center px-4 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-emerald-700 transition-all whitespace-nowrap">
+                <i class="fa-solid fa-users-gear mr-2"></i> Manajemen User
+            </button>
+        </div>
+
+        <!-- DASHBOARD TAB -->
+        <section id="view-dashboard" class="tab-content space-y-6">
+            <!-- Summary Stats Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Card 1: Total Baglog -->
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-100 hover:shadow-md transition">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Baglog Dipanen</p>
+                            <h3 class="text-2xl font-bold text-slate-800 mt-1" id="dashTotalBaglog">0</h3>
+                            <p class="text-xs text-slate-500 mt-1">Akumulasi baglog produktif</p>
+                        </div>
+                        <div class="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600">
+                            <i class="fa-solid fa-cubes text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Total Panen (Kg) -->
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-100 hover:shadow-md transition">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Hasil Panen</p>
+                            <h3 class="text-2xl font-bold text-emerald-600 mt-1" id="dashTotalPanen">0 Kg</h3>
+                            <p class="text-xs text-slate-500 mt-1">Total berat jamur tiram</p>
+                        </div>
+                        <div class="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600">
+                            <i class="fa-solid fa-weight-hanging text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3: Total Penjualan (Rp) -->
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-100 hover:shadow-md transition">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Penjualan</p>
+                            <h3 class="text-2xl font-bold text-blue-600 mt-1" id="dashTotalPenjualan">Rp 0</h3>
+                            <p class="text-xs text-slate-500 mt-1">Pendapatan kotor</p>
+                        </div>
+                        <div class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center text-blue-600">
+                            <i class="fa-solid fa-sack-dollar text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 4: Total Biaya & Laba Bersih -->
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-100 hover:shadow-md transition">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Biaya Operasional</p>
+                            <h3 class="text-2xl font-bold text-rose-600 mt-1" id="dashTotalBiaya">Rp 0</h3>
+                            <p class="text-xs font-medium text-emerald-700 mt-1" id="dashLabaBersih">Laba: Rp 0</p>
+                        </div>
+                        <div class="w-12 h-12 bg-rose-50 rounded-xl flex items-center justify-center text-rose-600">
+                            <i class="fa-solid fa-wallet text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Harvest Chart -->
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-100">
+                    <div class="flex justify-between items-center mb-4">
+                        <h4 class="font-bold text-slate-700 flex items-center">
+                            <i class="fa-solid fa-chart-simple text-emerald-600 mr-2"></i> Grafik Hasil Panen (Kg)
+                        </h4>
+                    </div>
+                    <div class="relative h-64">
+                        <canvas id="harvestChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Financial Chart -->
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-100">
+                    <div class="flex justify-between items-center mb-4">
+                        <h4 class="font-bold text-slate-700 flex items-center">
+                            <i class="fa-solid fa-chart-pie text-blue-600 mr-2"></i> Arus Keuangan (Penjualan vs Biaya)
+                        </h4>
+                    </div>
+                    <div class="relative h-64">
+                        <canvas id="financeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity List -->
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-100">
+                <h4 class="font-bold text-slate-700 mb-4 flex items-center">
+                    <i class="fa-solid fa-clock-rotate-left text-slate-500 mr-2"></i> Aktivitas Terakhir
+                </h4>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left text-slate-600">
+                        <thead class="text-xs uppercase bg-slate-50 text-slate-500">
+                            <tr>
+                                <th class="px-4 py-3">Tanggal</th>
+                                <th class="px-4 py-3">Kategori</th>
+                                <th class="px-4 py-3">Rincian</th>
+                                <th class="px-4 py-3">Keterangan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dashRecentActivity">
+                            <!-- Dynamic Content -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- PANEN TAB -->
+        <section id="view-panen" class="tab-content hidden space-y-4">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-4 rounded-xl shadow-sm border border-slate-100">
+                <div>
+                    <h3 class="font-bold text-lg text-slate-800">Form & Catatan Hasil Panen</h3>
+                    <p class="text-xs text-slate-500">Pencatatan jumlah baglog dan total berat jamur yang dipanen</p>
+                </div>
+                <button onclick="openModal('panen')" class="w-full sm:w-auto px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-medium text-sm transition shadow flex items-center justify-center">
+                    <i class="fa-solid fa-plus mr-2"></i> Tambah Hasil Panen
+                </button>
+            </div>
+
+            <!-- Data Table Panen -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+                <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row gap-3 justify-between">
+                    <div class="relative w-full sm:w-64">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400"></i>
+                        <input type="text" id="searchPanen" oninput="renderPanenTable()" placeholder="Cari catatan panen..." class="w-full pl-9 pr-4 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <button onclick="exportCSV('panen')" class="px-3 py-2 border border-slate-200 hover:bg-slate-50 rounded-lg text-xs font-semibold text-slate-600 flex items-center justify-center">
+                        <i class="fa-solid fa-file-excel mr-1 text-emerald-600"></i> Ekspor Data
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left text-slate-600">
+                        <thead class="text-xs uppercase bg-slate-50 text-slate-500">
+                            <tr>
+                                <th class="px-4 py-3">No</th>
+                                <th class="px-4 py-3">Tanggal Panen</th>
+                                <th class="px-4 py-3">Baglog Panen</th>
+                                <th class="px-4 py-3">Total Berat (Kg)</th>
+                                <th class="px-4 py-3">Keterangan</th>
+                                <th class="px-4 py-3 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablePanenBody" class="divide-y divide-slate-100">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- PENJUALAN TAB -->
+        <section id="view-penjualan" class="tab-content hidden space-y-4">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-4 rounded-xl shadow-sm border border-slate-100">
+                <div>
+                    <h3 class="font-bold text-lg text-slate-800">Form & Catatan Penjualan Jamur</h3>
+                    <p class="text-xs text-slate-500">Kelola riwayat transaksi penjualan jamur tiram ke pelanggan</p>
+                </div>
+                <button onclick="openModal('penjualan')" class="w-full sm:w-auto px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-medium text-sm transition shadow flex items-center justify-center">
+                    <i class="fa-solid fa-plus mr-2"></i> Catat Penjualan
+                </button>
+            </div>
+
+            <!-- Data Table Penjualan -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+                <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row gap-3 justify-between">
+                    <div class="relative w-full sm:w-64">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400"></i>
+                        <input type="text" id="searchPenjualan" oninput="renderPenjualanTable()" placeholder="Cari penjualan..." class="w-full pl-9 pr-4 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <button onclick="exportCSV('penjualan')" class="px-3 py-2 border border-slate-200 hover:bg-slate-50 rounded-lg text-xs font-semibold text-slate-600 flex items-center justify-center">
+                        <i class="fa-solid fa-file-excel mr-1 text-emerald-600"></i> Ekspor Data
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left text-slate-600">
+                        <thead class="text-xs uppercase bg-slate-50 text-slate-500">
+                            <tr>
+                                <th class="px-4 py-3">No</th>
+                                <th class="px-4 py-3">Tanggal Penjualan</th>
+                                <th class="px-4 py-3">Jumlah (Kg)</th>
+                                <th class="px-4 py-3">Harga / Kg</th>
+                                <th class="px-4 py-3">Total Harga</th>
+                                <th class="px-4 py-3">Keterangan</th>
+                                <th class="px-4 py-3 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablePenjualanBody" class="divide-y divide-slate-100">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- BIAYA OPERASIONAL TAB -->
+        <section id="view-biaya" class="tab-content hidden space-y-4">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-4 rounded-xl shadow-sm border border-slate-100">
+                <div>
+                    <h3 class="font-bold text-lg text-slate-800">Form & Biaya Operasional</h3>
+                    <p class="text-xs text-slate-500">Pencatatan pengeluaran seperti bibit, serbuk gergaji, daya listrik, & tenaga kerja</p>
+                </div>
+                <button onclick="openModal('biaya')" class="w-full sm:w-auto px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-medium text-sm transition shadow flex items-center justify-center">
+                    <i class="fa-solid fa-plus mr-2"></i> Tambah Pengeluaran
+                </button>
+            </div>
+
+            <!-- Data Table Biaya -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+                <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row gap-3 justify-between">
+                    <div class="relative w-full sm:w-64">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400"></i>
+                        <input type="text" id="searchBiaya" oninput="renderBiayaTable()" placeholder="Cari pengeluaran..." class="w-full pl-9 pr-4 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <button onclick="exportCSV('biaya')" class="px-3 py-2 border border-slate-200 hover:bg-slate-50 rounded-lg text-xs font-semibold text-slate-600 flex items-center justify-center">
+                        <i class="fa-solid fa-file-excel mr-1 text-emerald-600"></i> Ekspor Data
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left text-slate-600">
+                        <thead class="text-xs uppercase bg-slate-50 text-slate-500">
+                            <tr>
+                                <th class="px-4 py-3">No</th>
+                                <th class="px-4 py-3">Tanggal</th>
+                                <th class="px-4 py-3">Nama Pengeluaran</th>
+                                <th class="px-4 py-3">Jumlah (Rp)</th>
+                                <th class="px-4 py-3">Keterangan</th>
+                                <th class="px-4 py-3 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBiayaBody" class="divide-y divide-slate-100">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- USER MANAGEMENT TAB (ADMIN ONLY) -->
+        <section id="view-users" class="tab-content hidden space-y-4">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-4 rounded-xl shadow-sm border border-slate-100">
+                <div>
+                    <h3 class="font-bold text-lg text-slate-800">Manajemen Pengguna (Admin)</h3>
+                    <p class="text-xs text-slate-500">Kelola dan tambahkan pengguna baru untuk mengakses sistem pencatatan ini</p>
+                </div>
+                <button onclick="openModal('user')" class="w-full sm:w-auto px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-medium text-sm transition shadow flex items-center justify-center">
+                    <i class="fa-solid fa-user-plus mr-2"></i> Tambah User Baru
+                </button>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left text-slate-600">
+                        <thead class="text-xs uppercase bg-slate-50 text-slate-500">
+                            <tr>
+                                <th class="px-4 py-3">Nama Lengkap</th>
+                                <th class="px-4 py-3">Email / Username</th>
+                                <th class="px-4 py-3">Peran (Role)</th>
+                                <th class="px-4 py-3">Status</th>
+                                <th class="px-4 py-3 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableUsersBody" class="divide-y divide-slate-100">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL CONTAINER (Dynamic for Panen, Penjualan, Biaya, User) -->
+    <div id="modalOverlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden transform transition-all">
+            <!-- Modal Header -->
+            <div class="bg-slate-50 px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+                <h3 class="font-bold text-slate-800 text-lg" id="modalTitle">Form Input</h3>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">
+                    &times;
+                </button>
+            </div>
+
+            <!-- Modal Forms -->
+            <div class="p-6">
+                <!-- FORM PANEN -->
+                <form id="formPanen" class="space-y-4 hidden" onsubmit="savePanen(event)">
+                    <input type="hidden" id="panenId">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Tanggal Panen <span class="text-rose-500">*</span></label>
+                        <input type="date" id="panenTanggal" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Jumlah Baglog Dipanen <span class="text-rose-500">*</span></label>
+                        <input type="number" id="panenBaglog" min="1" required placeholder="Contoh: 150" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Total Berat Panen (Kg) <span class="text-rose-500">*</span></label>
+                        <input type="number" step="0.1" id="panenBerat" min="0.1" required placeholder="Contoh: 12.5" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Keterangan</label>
+                        <textarea id="panenKet" rows="2" placeholder="Catatan kualitatif (misal: panen kumbung A)" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
+                    </div>
+                    <div class="pt-2 flex gap-3">
+                        <button type="button" onclick="closeModal()" class="w-1/2 py-2.5 border border-slate-300 text-slate-600 rounded-lg text-sm font-medium hover:bg-slate-50">Batal</button>
+                        <button type="submit" class="w-1/2 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-medium shadow">Simpan</button>
+                    </div>
+                </form>
+
+                <!-- FORM PENJUALAN -->
+                <form id="formPenjualan" class="space-y-4 hidden" onsubmit="savePenjualan(event)">
+                    <input type="hidden" id="penjualanId">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Tanggal Penjualan <span class="text-rose-500">*</span></label>
+                        <input type="date" id="penjualanTanggal" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Penjualan (Kg) <span class="text-rose-500">*</span></label>
+                            <input type="number" step="0.1" id="penjualanBerat" oninput="calcTotalPenjualan()" min="0.1" required placeholder="10" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Harga / Kg (Rp) <span class="text-rose-500">*</span></label>
+                            <input type="number" id="penjualanHarga" oninput="calcTotalPenjualan()" min="0" required placeholder="20000" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Total Harga (Rp)</label>
+                        <input type="number" id="penjualanTotal" readonly class="w-full px-3 py-2 bg-slate-100 border border-slate-200 text-slate-700 font-bold rounded-lg text-sm focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Keterangan / Pembeli</label>
+                        <textarea id="penjualanKet" rows="2" placeholder="Nama pasar / warung / pengepul" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
+                    </div>
+                    <div class="pt-2 flex gap-3">
+                        <button type="button" onclick="closeModal()" class="w-1/2 py-2.5 border border-slate-300 text-slate-600 rounded-lg text-sm font-medium hover:bg-slate-50">Batal</button>
+                        <button type="submit" class="w-1/2 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-medium shadow">Simpan</button>
+                    </div>
+                </form>
+
+                <!-- FORM BIAYA OPERASIONAL -->
+                <form id="formBiaya" class="space-y-4 hidden" onsubmit="saveBiaya(event)">
+                    <input type="hidden" id="biayaId">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Tanggal Pengeluaran <span class="text-rose-500">*</span></label>
+                        <input type="date" id="biayaTanggal" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Nama Pengeluaran <span class="text-rose-500">*</span></label>
+                        <input type="text" id="biayaNama" required placeholder="Contoh: Pembelian Plastik & Kapur" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Jumlah Pengeluaran (Rp) <span class="text-rose-500">*</span></label>
+                        <input type="number" id="biayaJumlah" min="0" required placeholder="Contoh: 150000" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Keterangan</label>
+                        <textarea id="biayaKet" rows="2" placeholder="Detail pengeluaran opsional" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
+                    </div>
+                    <div class="pt-2 flex gap-3">
+                        <button type="button" onclick="closeModal()" class="w-1/2 py-2.5 border border-slate-300 text-slate-600 rounded-lg text-sm font-medium hover:bg-slate-50">Batal</button>
+                        <button type="submit" class="w-1/2 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-medium shadow">Simpan</button>
+                    </div>
+                </form>
+
+                <!-- FORM USER MANAGEMENT -->
+                <form id="formUser" class="space-y-4 hidden" onsubmit="saveUser(event)">
+                    <input type="hidden" id="userId">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Nama Lengkap <span class="text-rose-500">*</span></label>
+                        <input type="text" id="userName" required placeholder="Nama lengkap staf" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Email / Username <span class="text-rose-500">*</span></label>
+                        <input type="email" id="userEmail" required placeholder="staf@jamur.com" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Password <span class="text-rose-500">*</span></label>
+                        <input type="password" id="userPassword" required placeholder="••••••••" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Peran Akses (Role) <span class="text-rose-500">*</span></label>
+                        <select id="userRole" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            <option value="Staff">Petani / Staff (Hanya Input Data)</option>
+                            <option value="Admin">Administrator (Akses Penuh + Kelola User)</option>
+                        </select>
+                    </div>
+                    <div class="pt-2 flex gap-3">
+                        <button type="button" onclick="closeModal()" class="w-1/2 py-2.5 border border-slate-300 text-slate-600 rounded-lg text-sm font-medium hover:bg-slate-50">Batal</button>
+                        <button type="submit" class="w-1/2 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-medium shadow">Simpan User</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- LOGIN MODAL -->
+    <div id="loginModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden p-6 sm:p-8 border border-slate-100">
+            <div class="text-center mb-6">
+                <div class="inline-flex p-3 bg-emerald-100 text-emerald-800 rounded-2xl mb-3">
+                    <i class="fa-solid fa-seedling text-3xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-slate-800">Selamat Datang</h2>
+                <p class="text-xs text-slate-500 mt-1">Sistem Manajemen Budidaya Jamur Tiram</p>
+            </div>
+
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Email / Username</label>
+                    <input type="email" id="loginEmail" required placeholder="nama@email.com" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Password</label>
+                    <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                </div>
+                <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-sm transition shadow-lg hover:shadow-emerald-200">
+                    Masuk ke Aplikasi
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- CHANGE PASSWORD MODAL -->
+    <div id="modalChangePassword" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden">
+            <div class="bg-slate-50 px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+                <h3 class="font-bold text-slate-800 text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-key text-emerald-600"></i> Ganti Password Akses
+                </h3>
+                <button onclick="closeChangePasswordModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">
+                    &times;
+                </button>
+            </div>
+            <form onsubmit="handleChangePassword(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Password Saat Ini <span class="text-rose-500">*</span></label>
+                    <input type="password" id="changeCurrPassword" required placeholder="Masukkan password lama Anda" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Password Baru <span class="text-rose-500">*</span></label>
+                    <input type="password" id="changeNewPassword" required minlength="4" placeholder="Masukkan password baru" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Konfirmasi Password Baru <span class="text-rose-500">*</span></label>
+                    <input type="password" id="changeConfirmPassword" required minlength="4" placeholder="Ulangi password baru" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                </div>
+                <div class="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800">
+                    <i class="fa-solid fa-shield-halved mr-1"></i> Password Anda dienkripsi secara SHA-256 dan tidak dapat diketahui oleh siapapun, termasuk Admin.
+                </div>
+                <div class="pt-2 flex gap-3">
+                    <button type="button" onclick="closeChangePasswordModal()" class="w-1/2 py-2.5 border border-slate-300 text-slate-600 rounded-lg text-sm font-medium hover:bg-slate-50">Batal</button>
+                    <button type="submit" class="w-1/2 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-medium shadow">Simpan Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- DELETE CONFIRMATION MODAL -->
+    <div id="confirmModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 text-center">
+            <div class="w-12 h-12 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-4 text-xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="font-bold text-slate-800 text-lg">Konfirmasi Hapus</h3>
+            <p class="text-xs text-slate-500 mt-1 mb-6">Apakah Anda yakin ingin menghapus data ini? Tindakan ini tidak dapat dibatalkan.</p>
+            <div class="flex gap-3">
+                <button onclick="closeConfirmModal()" class="w-1/2 py-2 border border-slate-300 text-slate-600 rounded-lg text-sm font-medium">Batal</button>
+                <button id="btnConfirmDelete" class="w-1/2 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-sm font-medium shadow">Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-800 text-white px-4 py-3 rounded-xl shadow-lg flex items-center space-x-3 text-sm">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+        <span id="toastMessage">Pesan Notifikasi</span>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, collection, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'jamur-tiram-pro-app';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
+            apiKey: "demo-key",
+            authDomain: "demo.firebaseapp.com",
+            projectId: "demo-project",
+            storageBucket: "demo.appspot.com",
+            messagingSenderId: "123456789",
+            appId: "1:123456789:web:demo"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        let currentFbUser = null;
+
+        const defaultUsers = [
+            { id: 'u1', name: 'Pemilik Kumbung (Admin)', email: 'admin@jamur.com', password: 'admin123', role: 'Admin', status: 'Aktif' },
+            { id: 'u2', name: 'Budi Santoso (Petani)', email: 'petani@jamur.com', password: 'user123', role: 'Staff', status: 'Aktif' }
+        ];
+
+        let appState = {
+            currentUser: null,
+            users: [...defaultUsers],
+            panen: [],
+            penjualan: [],
+            biaya: []
+        };
+
+        let harvestChartInstance = null;
+        let financeChartInstance = null;
+        let deleteCallback = null;
+
+        async function hashPassword(plainText) {
+            if (!plainText) return '';
+            if (/^[a-f0-9]{64}$/i.test(plainText)) return plainText;
+            const encoder = new TextEncoder();
+            const data = encoder.encode(plainText);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function loadSession() {
+            try {
+                const saved = localStorage.getItem('jamur_pro_session');
+                if (saved) {
+                    appState.currentUser = JSON.parse(saved);
+                }
+            } catch (e) {
+                console.error("Failed to load session", e);
+            }
+        }
+
+        function saveSession() {
+            if (appState.currentUser) {
+                localStorage.setItem('jamur_pro_session', JSON.stringify(appState.currentUser));
+            } else {
+                localStorage.removeItem('jamur_pro_session');
+            }
+        }
+
+        function initRealtimeListeners() {
+            if (!currentFbUser) return;
+
+            // Sync Users
+            onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'app_users'), (snapshot) => {
+                const cloudUsers = [];
+                snapshot.forEach(doc => cloudUsers.push({ id: doc.id, ...doc.data() }));
+                if (cloudUsers.length > 0) {
+                    appState.users = cloudUsers;
+                } else {
+                    appState.users = [...defaultUsers];
+                }
+                renderUsersTable();
+                updateUserNav();
+            }, (err) => console.error("Error listening to users:", err));
+
+            // Sync Panen
+            onSnapshot(collection(db, 'artifacts', appId, 'users', currentFbUser.uid, 'panen'), (snapshot) => {
+                const items = [];
+                snapshot.forEach(doc => items.push({ id: doc.id, ...doc.data() }));
+                appState.panen = items;
+                renderDashboard();
+                renderPanenTable();
+            }, (err) => console.error("Error listening to panen:", err));
+
+            // Sync Penjualan
+            onSnapshot(collection(db, 'artifacts', appId, 'users', currentFbUser.uid, 'penjualan'), (snapshot) => {
+                const items = [];
+                snapshot.forEach(doc => items.push({ id: doc.id, ...doc.data() }));
+                appState.penjualan = items;
+                renderDashboard();
+                renderPenjualanTable();
+            }, (err) => console.error("Error listening to penjualan:", err));
+
+            // Sync Biaya
+            onSnapshot(collection(db, 'artifacts', appId, 'users', currentFbUser.uid, 'biaya'), (snapshot) => {
+                const items = [];
+                snapshot.forEach(doc => items.push({ id: doc.id, ...doc.data() }));
+                appState.biaya = items;
+                renderDashboard();
+                renderBiayaTable();
+            }, (err) => console.error("Error listening to biaya:", err));
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const userCredential = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentFbUser = userCredential.user;
+                } else {
+                    const userCredential = await signInAnonymously(auth);
+                    currentFbUser = userCredential.user;
+                }
+            } catch (err) {
+                console.error("Cloud Auth Error", err);
+            }
+
+            loadSession();
+
+            const today = new Date().toISOString().split('T')[0];
+            const pDate = document.getElementById('panenTanggal');
+            const jDate = document.getElementById('penjualanTanggal');
+            const bDate = document.getElementById('biayaTanggal');
+            if (pDate) pDate.value = today;
+            if (jDate) jDate.value = today;
+            if (bDate) bDate.value = today;
+
+            if (appState.currentUser) {
+                document.getElementById('loginModal')?.classList.add('hidden');
+                updateUserNav();
+                renderAll();
+            } else {
+                document.getElementById('loginModal')?.classList.remove('hidden');
+            }
+
+            initRealtimeListeners();
+        });
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim();
+            const pass = document.getElementById('loginPassword').value.trim();
+            const hashedInput = await hashPassword(pass);
+
+            const user = appState.users.find(u => u.email.toLowerCase() === email.toLowerCase());
+
+            if (user) {
+                const userHashed = await hashPassword(user.password);
+                if (user.password === hashedInput || user.password === pass || userHashed === hashedInput) {
+                    if (user.password !== userHashed) {
+                        user.password = userHashed;
+                        if (currentFbUser) {
+                            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'app_users', user.id), { password: userHashed }, { merge: true });
+                        }
+                    }
+                    appState.currentUser = user;
+                    saveSession();
+                    document.getElementById('loginModal').classList.add('hidden');
+                    updateUserNav();
+                    switchTab('dashboard');
+                    renderAll();
+                    showToast(`Selamat datang kembali, ${user.name}!`);
+                    return;
+                }
+            }
+            showToast('Email atau Password salah!', 'error');
+        }
+
+        function logout() {
+            appState.currentUser = null;
+            saveSession();
+            document.getElementById('loginModal').classList.remove('hidden');
+            showToast('Berhasil keluar dari sistem.');
+        }
+
+        function updateUserNav() {
+            const container = document.getElementById('navUserContainer');
+            if (!container) return;
+            if (!appState.currentUser) {
+                container.innerHTML = '';
+                return;
+            }
+
+            const isAdmin = appState.currentUser.role === 'Admin';
+            
+            const userTab = document.getElementById('tab-users');
+            if (userTab) {
+                if (isAdmin) {
+                    userTab.classList.remove('hidden');
+                    userTab.classList.add('sm:inline-flex');
+                } else {
+                    userTab.classList.add('hidden');
+                    userTab.classList.remove('sm:inline-flex');
+                }
+            }
+
+            container.innerHTML = `
+                <div class="text-right hidden sm:block">
+                    <div class="text-xs font-bold leading-none">${escapeHtml(appState.currentUser.name)}</div>
+                    <span class="inline-block text-[10px] bg-emerald-700 text-emerald-100 px-2 py-0.5 rounded-full font-medium mt-1">
+                        ${isAdmin ? '👑 Admin' : '👨‍🌾 Petani/Staff'}
+                    </span>
+                </div>
+                <button onclick="openChangePasswordModal()" title="Ganti Password" class="p-2 bg-emerald-700 hover:bg-emerald-900 rounded-lg text-white transition text-sm flex items-center gap-1.5">
+                    <i class="fa-solid fa-key"></i>
+                    <span class="hidden md:inline text-xs font-medium">Ganti Password</span>
+                </button>
+                <button onclick="logout()" title="Keluar Log" class="p-2 bg-emerald-700 hover:bg-emerald-900 rounded-lg text-white transition text-sm">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </button>
+            `;
+        }
+
+        function openChangePasswordModal() {
+            document.getElementById('changeCurrPassword').value = '';
+            document.getElementById('changeNewPassword').value = '';
+            document.getElementById('changeConfirmPassword').value = '';
+            document.getElementById('modalChangePassword').classList.remove('hidden');
+        }
+
+        function closeChangePasswordModal() {
+            document.getElementById('modalChangePassword').classList.add('hidden');
+        }
+
+        async function handleChangePassword(e) {
+            e.preventDefault();
+            if (!appState.currentUser) return;
+
+            const currPass = document.getElementById('changeCurrPassword').value.trim();
+            const newPass = document.getElementById('changeNewPassword').value.trim();
+            const confirmPass = document.getElementById('changeConfirmPassword').value.trim();
+
+            const currHashed = await hashPassword(currPass);
+            const userPassHashed = await hashPassword(appState.currentUser.password);
+
+            if (currHashed !== userPassHashed && currPass !== appState.currentUser.password) {
+                showToast('Password saat ini salah!', 'error');
+                return;
+            }
+
+            if (newPass.length < 4) {
+                showToast('Password baru minimal 4 karakter!', 'error');
+                return;
+            }
+
+            if (newPass !== confirmPass) {
+                showToast('Konfirmasi password baru tidak cocok!', 'error');
+                return;
+            }
+
+            const hashedNew = await hashPassword(newPass);
+
+            appState.currentUser.password = hashedNew;
+            const uIdx = appState.users.findIndex(u => u.id === appState.currentUser.id);
+            if (uIdx !== -1) {
+                appState.users[uIdx].password = hashedNew;
+            }
+
+            if (currentFbUser) {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'app_users', appState.currentUser.id), {
+                    password: hashedNew
+                }, { merge: true });
+            }
+
+            saveSession();
+            closeChangePasswordModal();
+            showToast('Password berhasil diperbarui & terenkripsi aman!');
+        }
+
+        function switchTab(tabName) {
+            if (tabName === 'users' && appState.currentUser?.role !== 'Admin') {
+                showToast('Akses ditolak. Hanya Admin yang dapat mengelola pengguna!', 'error');
+                return;
+            }
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-emerald-600', 'text-white', 'shadow');
+                btn.classList.add('text-slate-600', 'hover:bg-slate-100', 'hover:text-emerald-700');
+            });
+
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-100', 'hover:text-emerald-700');
+                activeBtn.classList.add('bg-emerald-600', 'text-white', 'shadow');
+            }
+
+            const activeView = document.getElementById(`view-${tabName}`);
+            if (activeView) {
+                activeView.classList.remove('hidden');
+            }
+
+            if (tabName === 'dashboard') {
+                renderDashboard();
+            }
+        }
+
+        function getUserPanen() {
+            if (!appState.currentUser) return [];
+            return appState.panen.filter(item => item.ownerId === appState.currentUser.id);
+        }
+
+        function getUserPenjualan() {
+            if (!appState.currentUser) return [];
+            return appState.penjualan.filter(item => item.ownerId === appState.currentUser.id);
+        }
+
+        function getUserBiaya() {
+            if (!appState.currentUser) return [];
+            return appState.biaya.filter(item => item.ownerId === appState.currentUser.id);
+        }
+
+        function formatRp(amount) {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(amount);
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '-';
+            const [y, m, d] = dateStr.split('-');
+            return `${d}/${m}/${y}`;
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            return text.replace(/[&<>"']/g, function(m) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m];
+            });
+        }
+
+        function renderAll() {
+            renderDashboard();
+            renderPanenTable();
+            renderPenjualanTable();
+            renderBiayaTable();
+            renderUsersTable();
+        }
+
+        function renderDashboard() {
+            const panenList = getUserPanen();
+            const penjualanList = getUserPenjualan();
+            const biayaList = getUserBiaya();
+
+            const totalBaglog = panenList.reduce((sum, item) => sum + Number(item.baglog || 0), 0);
+            const totalPanenKg = panenList.reduce((sum, item) => sum + Number(item.berat || 0), 0);
+            const totalPenjualanRp = penjualanList.reduce((sum, item) => sum + Number(item.total || 0), 0);
+            const totalBiayaRp = biayaList.reduce((sum, item) => sum + Number(item.jumlah || 0), 0);
+            const labaBersih = totalPenjualanRp - totalBiayaRp;
+
+            const dBaglog = document.getElementById('dashTotalBaglog');
+            const dPanen = document.getElementById('dashTotalPanen');
+            const dPenjualan = document.getElementById('dashTotalPenjualan');
+            const dBiaya = document.getElementById('dashTotalBiaya');
+
+            if (dBaglog) dBaglog.textContent = totalBaglog.toLocaleString('id-ID');
+            if (dPanen) dPanen.textContent = `${totalPanenKg.toFixed(1)} Kg`;
+            if (dPenjualan) dPenjualan.textContent = formatRp(totalPenjualanRp);
+            if (dBiaya) dBiaya.textContent = formatRp(totalBiayaRp);
+
+            const labaEl = document.getElementById('dashLabaBersih');
+            if (labaEl) {
+                labaEl.textContent = `Laba Bersih: ${formatRp(labaBersih)}`;
+                labaEl.className = labaBersih >= 0 ? 'text-xs font-semibold text-emerald-600 mt-1' : 'text-xs font-semibold text-rose-600 mt-1';
+            }
+
+            const activities = [
+                ...panenList.map(i => ({ date: i.tanggal, type: 'Panen', desc: `${i.berat} Kg (${i.baglog} baglog)`, note: i.ket, tagBg: 'bg-emerald-100 text-emerald-800' })),
+                ...penjualanList.map(i => ({ date: i.tanggal, type: 'Penjualan', desc: `${i.berat} Kg - ${formatRp(i.total)}`, note: i.ket, tagBg: 'bg-blue-100 text-blue-800' })),
+                ...biayaList.map(i => ({ date: i.tanggal, type: 'Biaya', desc: `${i.nama} (${formatRp(i.jumlah)})`, note: i.ket, tagBg: 'bg-rose-100 text-rose-800' }))
+            ].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 5);
+
+            const recentBody = document.getElementById('dashRecentActivity');
+            if (recentBody) {
+                if (activities.length === 0) {
+                    recentBody.innerHTML = `<tr><td colspan="4" class="px-4 py-4 text-center text-slate-400">Belum ada aktivitas tercatat untuk akun ini</td></tr>`;
+                } else {
+                    recentBody.innerHTML = activities.map(act => `
+                        <tr class="hover:bg-slate-50 border-b border-slate-100">
+                            <td class="px-4 py-3 font-medium text-slate-700">${formatDate(act.date)}</td>
+                            <td class="px-4 py-3"><span class="px-2.5 py-1 text-xs rounded-full font-medium ${act.tagBg}">${act.type}</span></td>
+                            <td class="px-4 py-3 text-slate-800 font-semibold">${escapeHtml(act.desc)}</td>
+                            <td class="px-4 py-3 text-slate-500 text-xs">${escapeHtml(act.note || '-')}</td>
+                        </tr>
+                    `).join('');
+                }
+            }
+
+            renderHarvestChart(panenList);
+            renderFinanceChart(totalPenjualanRp, totalBiayaRp);
+        }
+
+        function renderHarvestChart(panenList) {
+            const canvas = document.getElementById('harvestChart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const sortedPanen = [...panenList].sort((a, b) => new Date(a.tanggal) - new Date(b.tanggal));
+            const labels = sortedPanen.map(p => formatDate(p.tanggal));
+            const dataWeights = sortedPanen.map(p => p.berat);
+
+            if (harvestChartInstance) harvestChartInstance.destroy();
+
+            harvestChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels.length ? labels : ['Belum ada data'],
+                    datasets: [{
+                        label: 'Hasil Panen (Kg)',
+                        data: dataWeights.length ? dataWeights : [0],
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 4,
+                        pointBackgroundColor: '#047857'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        function renderFinanceChart(penjualan, biaya) {
+            const canvas = document.getElementById('financeChart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (financeChartInstance) financeChartInstance.destroy();
+
+            financeChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Penjualan (Pendapatan)', 'Biaya Operasional'],
+                    datasets: [{
+                        data: [penjualan || 0, biaya || 0],
+                        backgroundColor: ['#3b82f6', '#f43f5e'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+        }
+
+        function renderPanenTable() {
+            const searchEl = document.getElementById('searchPanen');
+            const search = searchEl ? searchEl.value.toLowerCase() : '';
+            const body = document.getElementById('tablePanenBody');
+            if (!body) return;
+            const panenList = getUserPanen();
+
+            const filtered = panenList.filter(item => 
+                item.tanggal.includes(search) || 
+                (item.ket && item.ket.toLowerCase().includes(search))
+            ).sort((a, b) => new Date(b.tanggal) - new Date(a.tanggal));
+
+            if (filtered.length === 0) {
+                body.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-400">Data hasil panen tidak ditemukan</td></tr>`;
+                return;
+            }
+
+            body.innerHTML = filtered.map((item, index) => `
+                <tr class="hover:bg-slate-50 transition border-b border-slate-100">
+                    <td class="px-4 py-3 font-medium text-slate-500 text-xs">${index + 1}</td>
+                    <td class="px-4 py-3 font-semibold text-slate-700">${formatDate(item.tanggal)}</td>
+                    <td class="px-4 py-3"><span class="px-2.5 py-1 bg-slate-100 text-slate-700 rounded-md text-xs font-semibold">${item.baglog} Baglog</span></td>
+                    <td class="px-4 py-3 font-bold text-emerald-600">${item.berat} Kg</td>
+                    <td class="px-4 py-3 text-slate-500 text-xs max-w-xs truncate">${escapeHtml(item.ket || '-')}</td>
+                    <td class="px-4 py-3 text-center space-x-1">
+                        <button onclick="editPanen('${item.id}')" class="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition" title="Edit Data">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </button>
+                        <button onclick="confirmDelete('panen', '${item.id}')" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg transition" title="Hapus Data">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function savePanen(e) {
+            e.preventDefault();
+            if (!appState.currentUser) return;
+
+            const id = document.getElementById('panenId').value || ('p_' + Date.now());
+            const tanggal = document.getElementById('panenTanggal').value;
+            const baglog = parseInt(document.getElementById('panenBaglog').value);
+            const berat = parseFloat(document.getElementById('panenBerat').value);
+            const ket = document.getElementById('panenKet').value.trim();
+
+            const itemData = {
+                id,
+                ownerId: appState.currentUser.id,
+                tanggal,
+                baglog,
+                berat,
+                ket,
+                updatedAt: new Date().toISOString()
+            };
+
+            if (currentFbUser) {
+                await setDoc(doc(db, 'artifacts', appId, 'users', currentFbUser.uid, 'panen', id), itemData);
+            }
+
+            showToast('Catatan panen berhasil disimpan ke cloud!');
+            closeModal();
+        }
+
+        function editPanen(id) {
+            const item = getUserPanen().find(p => p.id === id);
+            if (!item) return;
+
+            document.getElementById('panenId').value = item.id;
+            document.getElementById('panenTanggal').value = item.tanggal;
+            document.getElementById('panenBaglog').value = item.baglog;
+            document.getElementById('panenBerat').value = item.berat;
+            document.getElementById('panenKet').value = item.ket || '';
+
+            openModal('panen', 'Edit Hasil Panen');
+        }
+
+        function calcTotalPenjualan() {
+            const berat = parseFloat(document.getElementById('penjualanBerat').value) || 0;
+            const harga = parseInt(document.getElementById('penjualanHarga').value) || 0;
+            document.getElementById('penjualanTotal').value = Math.round(berat * harga);
+        }
+
+        function renderPenjualanTable() {
+            const searchEl = document.getElementById('searchPenjualan');
+            const search = searchEl ? searchEl.value.toLowerCase() : '';
+            const body = document.getElementById('tablePenjualanBody');
+            if (!body) return;
+            const list = getUserPenjualan();
+
+            const filtered = list.filter(item => 
+                item.tanggal.includes(search) || 
+                (item.ket && item.ket.toLowerCase().includes(search))
+            ).sort((a, b) => new Date(b.tanggal) - new Date(a.tanggal));
+
+            if (filtered.length === 0) {
+                body.innerHTML = `<tr><td colspan="7" class="px-4 py-6 text-center text-slate-400">Data penjualan tidak ditemukan</td></tr>`;
+                return;
+            }
+
+            body.innerHTML = filtered.map((item, index) => `
+                <tr class="hover:bg-slate-50 transition border-b border-slate-100">
+                    <td class="px-4 py-3 font-medium text-slate-500 text-xs">${index + 1}</td>
+                    <td class="px-4 py-3 font-semibold text-slate-700">${formatDate(item.tanggal)}</td>
+                    <td class="px-4 py-3 font-medium text-slate-800">${item.berat} Kg</td>
+                    <td class="px-4 py-3 text-slate-600 text-xs">${formatRp(item.harga)} /kg</td>
+                    <td class="px-4 py-3 font-bold text-blue-600">${formatRp(item.total)}</td>
+                    <td class="px-4 py-3 text-slate-500 text-xs max-w-xs truncate">${escapeHtml(item.ket || '-')}</td>
+                    <td class="px-4 py-3 text-center space-x-1">
+                        <button onclick="editPenjualan('${item.id}')" class="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition" title="Edit Data">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </button>
+                        <button onclick="confirmDelete('penjualan', '${item.id}')" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg transition" title="Hapus Data">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function savePenjualan(e) {
+            e.preventDefault();
+            if (!appState.currentUser) return;
+
+            const id = document.getElementById('penjualanId').value || ('j_' + Date.now());
+            const tanggal = document.getElementById('penjualanTanggal').value;
+            const berat = parseFloat(document.getElementById('penjualanBerat').value);
+            const harga = parseInt(document.getElementById('penjualanHarga').value);
+            const total = parseInt(document.getElementById('penjualanTotal').value);
+            const ket = document.getElementById('penjualanKet').value.trim();
+
+            const itemData = {
+                id,
+                ownerId: appState.currentUser.id,
+                tanggal,
+                berat,
+                harga,
+                total,
+                ket,
+                updatedAt: new Date().toISOString()
+            };
+
+            if (currentFbUser) {
+                await setDoc(doc(db, 'artifacts', appId, 'users', currentFbUser.uid, 'penjualan', id), itemData);
+            }
+
+            showToast('Catatan penjualan berhasil disimpan ke cloud!');
+            closeModal();
+        }
+
+        function editPenjualan(id) {
+            const item = getUserPenjualan().find(p => p.id === id);
+            if (!item) return;
+
+            document.getElementById('penjualanId').value = item.id;
+            document.getElementById('penjualanTanggal').value = item.tanggal;
+            document.getElementById('penjualanBerat').value = item.berat;
+            document.getElementById('penjualanHarga').value = item.harga;
+            document.getElementById('penjualanTotal').value = item.total;
+            document.getElementById('penjualanKet').value = item.ket || '';
+
+            openModal('penjualan', 'Edit Penjualan Jamur');
+        }
+
+        function renderBiayaTable() {
+            const searchEl = document.getElementById('searchBiaya');
+            const search = searchEl ? searchEl.value.toLowerCase() : '';
+            const body = document.getElementById('tableBiayaBody');
+            if (!body) return;
+            const list = getUserBiaya();
+
+            const filtered = list.filter(item => 
+                item.nama.toLowerCase().includes(search) || 
+                item.tanggal.includes(search) ||
+                (item.ket && item.ket.toLowerCase().includes(search))
+            ).sort((a, b) => new Date(b.tanggal) - new Date(a.tanggal));
+
+            if (filtered.length === 0) {
+                body.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-400">Data pengeluaran tidak ditemukan</td></tr>`;
+                return;
+            }
+
+            body.innerHTML = filtered.map((item, index) => `
+                <tr class="hover:bg-slate-50 transition border-b border-slate-100">
+                    <td class="px-4 py-3 font-medium text-slate-500 text-xs">${index + 1}</td>
+                    <td class="px-4 py-3 font-semibold text-slate-700">${formatDate(item.tanggal)}</td>
+                    <td class="px-4 py-3 font-medium text-slate-800">${escapeHtml(item.nama)}</td>
+                    <td class="px-4 py-3 font-bold text-rose-600">${formatRp(item.jumlah)}</td>
+                    <td class="px-4 py-3 text-slate-500 text-xs max-w-xs truncate">${escapeHtml(item.ket || '-')}</td>
+                    <td class="px-4 py-3 text-center space-x-1">
+                        <button onclick="editBiaya('${item.id}')" class="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition" title="Edit Data">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </button>
+                        <button onclick="confirmDelete('biaya', '${item.id}')" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg transition" title="Hapus Data">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function saveBiaya(e) {
+            e.preventDefault();
+            if (!appState.currentUser) return;
+
+            const id = document.getElementById('biayaId').value || ('b_' + Date.now());
+            const tanggal = document.getElementById('biayaTanggal').value;
+            const nama = document.getElementById('biayaNama').value.trim();
+            const jumlah = parseInt(document.getElementById('biayaJumlah').value);
+            const ket = document.getElementById('biayaKet').value.trim();
+
+            const itemData = {
+                id,
+                ownerId: appState.currentUser.id,
+                tanggal,
+                nama,
+                jumlah,
+                ket,
+                updatedAt: new Date().toISOString()
+            };
+
+            if (currentFbUser) {
+                await setDoc(doc(db, 'artifacts', appId, 'users', currentFbUser.uid, 'biaya', id), itemData);
+            }
+
+            showToast('Biaya operasional berhasil disimpan ke cloud!');
+            closeModal();
+        }
+
+        function editBiaya(id) {
+            const item = getUserBiaya().find(b => b.id === id);
+            if (!item) return;
+
+            document.getElementById('biayaId').value = item.id;
+            document.getElementById('biayaTanggal').value = item.tanggal;
+            document.getElementById('biayaNama').value = item.nama;
+            document.getElementById('biayaJumlah').value = item.jumlah;
+            document.getElementById('biayaKet').value = item.ket || '';
+
+            openModal('biaya', 'Edit Biaya Operasional');
+        }
+
+        function renderUsersTable() {
+            const body = document.getElementById('tableUsersBody');
+            if (!body) return;
+            const isAdmin = appState.currentUser?.role === 'Admin';
+            
+            body.innerHTML = appState.users.map(u => `
+                <tr class="hover:bg-slate-50 transition border-b border-slate-100">
+                    <td class="px-4 py-3 font-semibold text-slate-800">${escapeHtml(u.name)}</td>
+                    <td class="px-4 py-3 text-slate-600 text-xs">${escapeHtml(u.email)}</td>
+                    <td class="px-4 py-3">
+                        <span class="px-2.5 py-1 text-xs rounded-full font-semibold ${u.role === 'Admin' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
+                            ${u.role}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3 text-xs text-emerald-600 font-medium">${u.status || 'Aktif'}</td>
+                    <td class="px-4 py-3 text-center space-x-1">
+                        ${isAdmin ? `
+                            <button onclick="editUser('${u.id}')" class="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition" title="Edit / Reset User">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                            ${appState.currentUser && appState.currentUser.id !== u.id ? `
+                                <button onclick="confirmDelete('user', '${u.id}')" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg transition" title="Hapus User">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            ` : ''}
+                        ` : '<span class="text-xs text-slate-400">Terbatas</span>'}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function saveUser(e) {
+            e.preventDefault();
+            
+            if (appState.currentUser?.role !== 'Admin') {
+                showToast('Akses ditolak. Hanya Admin yang dapat mengelola user!', 'error');
+                closeModal();
+                return;
+            }
+
+            const existingId = document.getElementById('userId').value;
+            const id = existingId || ('u_' + Date.now());
+            const name = document.getElementById('userName').value.trim();
+            const email = document.getElementById('userEmail').value.trim();
+            const rawPassword = document.getElementById('userPassword').value.trim();
+            const role = document.getElementById('userRole').value;
+
+            if (!existingId && appState.users.some(u => u.email.toLowerCase() === email.toLowerCase())) {
+                showToast('Email/Username sudah digunakan oleh akun lain!', 'error');
+                return;
+            }
+
+            let passwordHash = '';
+            if (existingId) {
+                const existingUser = appState.users.find(u => u.id === existingId);
+                if (rawPassword) {
+                    passwordHash = await hashPassword(rawPassword);
+                } else {
+                    passwordHash = existingUser ? existingUser.password : '';
+                }
+            } else {
+                if (!rawPassword) {
+                    showToast('Password awal wajib diisi!', 'error');
+                    return;
+                }
+                passwordHash = await hashPassword(rawPassword);
+            }
+
+            const userData = { id, name, email, password: passwordHash, role, status: 'Aktif' };
+
+            if (currentFbUser) {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'app_users', id), userData);
+            }
+
+            showToast(existingId ? 'Data user berhasil diperbarui!' : 'User baru berhasil dibuat dengan password terenkripsi!');
+            closeModal();
+        }
+
+        function editUser(id) {
+            if (appState.currentUser?.role !== 'Admin') {
+                showToast('Akses ditolak. Hanya Admin yang dapat mengedit user!', 'error');
+                return;
+            }
+
+            const user = appState.users.find(u => u.id === id);
+            if (!user) return;
+
+            document.getElementById('userId').value = user.id;
+            document.getElementById('userName').value = user.name;
+            document.getElementById('userEmail').value = user.email;
+            document.getElementById('userPassword').value = '';
+            document.getElementById('userPassword').removeAttribute('required');
+            document.getElementById('userPassword').placeholder = 'Kosongkan jika tidak ingin mengubah password';
+            document.getElementById('userRole').value = user.role;
+
+            openModal('user', 'Edit Data Pengguna');
+        }
+
+        function openModal(type, title) {
+            if (type === 'user' && appState.currentUser?.role !== 'Admin') {
+                showToast('Akses ditolak. Hanya Admin yang dapat menambah pengguna baru!', 'error');
+                return;
+            }
+
+            const overlay = document.getElementById('modalOverlay');
+            const titleEl = document.getElementById('modalTitle');
+            
+            ['formPanen', 'formPenjualan', 'formBiaya', 'formUser'].forEach(f => {
+                const formEl = document.getElementById(f);
+                if (formEl) formEl.classList.add('hidden');
+            });
+
+            if (!title) {
+                if (type === 'panen') {
+                    document.getElementById('panenId').value = '';
+                    document.getElementById('formPanen').reset();
+                    document.getElementById('panenTanggal').value = new Date().toISOString().split('T')[0];
+                    titleEl.textContent = 'Tambah Catatan Hasil Panen';
+                } else if (type === 'penjualan') {
+                    document.getElementById('penjualanId').value = '';
+                    document.getElementById('formPenjualan').reset();
+                    document.getElementById('penjualanTanggal').value = new Date().toISOString().split('T')[0];
+                    titleEl.textContent = 'Tambah Catatan Penjualan';
+                } else if (type === 'biaya') {
+                    document.getElementById('biayaId').value = '';
+                    document.getElementById('formBiaya').reset();
+                    document.getElementById('biayaTanggal').value = new Date().toISOString().split('T')[0];
+                    titleEl.textContent = 'Tambah Biaya Operasional';
+                } else if (type === 'user') {
+                    document.getElementById('userId').value = '';
+                    document.getElementById('formUser').reset();
+                    document.getElementById('userPassword').setAttribute('required', 'required');
+                    document.getElementById('userPassword').placeholder = '••••••••';
+                    titleEl.textContent = 'Tambah Pengguna Baru';
+                }
+            } else {
+                titleEl.textContent = title;
+            }
+
+            if (type === 'panen') document.getElementById('formPanen').classList.remove('hidden');
+            if (type === 'penjualan') document.getElementById('formPenjualan').classList.remove('hidden');
+            if (type === 'biaya') document.getElementById('formBiaya').classList.remove('hidden');
+            if (type === 'user') document.getElementById('formUser').classList.remove('hidden');
+
+            overlay.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.add('hidden');
+        }
+
+        function confirmDelete(category, id) {
+            if (category === 'user' && appState.currentUser?.role !== 'Admin') {
+                showToast('Akses ditolak. Hanya Admin yang dapat menghapus user!', 'error');
+                return;
+            }
+
+            const modal = document.getElementById('confirmModal');
+            const btn = document.getElementById('btnConfirmDelete');
+            
+            modal.classList.remove('hidden');
+
+            deleteCallback = async () => {
+                if (!currentFbUser) return;
+
+                if (category === 'panen') {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'users', currentFbUser.uid, 'panen', id));
+                } else if (category === 'penjualan') {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'users', currentFbUser.uid, 'penjualan', id));
+                } else if (category === 'biaya') {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'users', currentFbUser.uid, 'biaya', id));
+                } else if (category === 'user') {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'app_users', id));
+                }
+
+                showToast('Data berhasil dihapus dari cloud!');
+                closeConfirmModal();
+            };
+
+            btn.onclick = deleteCallback;
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').classList.add('hidden');
+            deleteCallback = null;
+        }
+
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toastIcon');
+            const message = document.getElementById('toastMessage');
+
+            if (!toast || !icon || !message) return;
+
+            message.textContent = msg;
+            icon.className = type === 'error' ? 'fa-solid fa-circle-exclamation text-rose-400 text-lg' : 'fa-solid fa-circle-check text-emerald-400 text-lg';
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        function exportCSV(type) {
+            let csvContent = "data:text/csv;charset=utf-8,";
+            let filename = `laporan_${type}_${new Date().toISOString().split('T')[0]}.csv`;
+
+            if (type === 'panen') {
+                csvContent += "No,Tanggal,Jumlah Baglog,Berat (Kg),Keterangan\n";
+                getUserPanen().forEach((p, i) => {
+                    csvContent += `${i+1},"${p.tanggal}",${p.baglog},${p.berat},"${p.ket || ''}"\n`;
+                });
+            } else if (type === 'penjualan') {
+                csvContent += "No,Tanggal,Berat (Kg),Harga/Kg,Total Harga,Keterangan\n";
+                getUserPenjualan().forEach((j, i) => {
+                    csvContent += `${i+1},"${j.tanggal}",${j.berat},${j.harga},${j.total},"${j.ket || ''}"\n`;
+                });
+            } else if (type === 'biaya') {
+                csvContent += "No,Tanggal,Nama Pengeluaran,Jumlah (Rp),Keterangan\n";
+                getUserBiaya().forEach((b, i) => {
+                    csvContent += `${i+1},"${b.tanggal}","${b.nama}",${b.jumlah},"${b.ket || ''}"\n`;
+                });
+            }
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", filename);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast(`Data ${type} berhasil diekspor ke CSV!`);
+        }
+
+        window.switchTab = switchTab;
+        window.openModal = openModal;
+        window.closeModal = closeModal;
+        window.openChangePasswordModal = openChangePasswordModal;
+        window.closeChangePasswordModal = closeChangePasswordModal;
+        window.handleChangePassword = handleChangePassword;
+        window.savePanen = savePanen;
+        window.editPanen = editPanen;
+        window.calcTotalPenjualan = calcTotalPenjualan;
+        window.savePenjualan = savePenjualan;
+        window.editPenjualan = editPenjualan;
+        window.saveBiaya = saveBiaya;
+        window.editBiaya = editBiaya;
+        window.saveUser = saveUser;
+        window.editUser = editUser;
+        window.confirmDelete = confirmDelete;
+        window.closeConfirmModal = closeConfirmModal;
+        window.handleLogin = handleLogin;
+        window.logout = logout;
+        window.exportCSV = exportCSV;
+        window.renderPanenTable = renderPanenTable;
+        window.renderPenjualanTable = renderPenjualanTable;
+        window.renderBiayaTable = renderBiayaTable;
+    </script>
+</body>
+</html>
